@@ -1,2 +1,3 @@
-package com.shoppingcart.model;public record LineProduct() {
-}
+package com.shoppingcart.model;
+
+public record LineProduct(String productName, int quantity) {}
