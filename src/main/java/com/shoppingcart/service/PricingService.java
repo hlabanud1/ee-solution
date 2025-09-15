@@ -6,9 +6,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Collection;
 
-/**
- * Simple pricing service.
- */
 public class PricingService {
 
     private final TaxService taxService;

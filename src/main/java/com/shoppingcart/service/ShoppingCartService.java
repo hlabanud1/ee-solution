@@ -1,6 +1,7 @@
 package com.shoppingcart.service;
 
 import com.shoppingcart.dto.CartSummary;
+import com.shoppingcart.exception.InvalidProductException;
 import com.shoppingcart.model.LineProduct;
 
 import java.math.BigDecimal;
@@ -19,8 +20,31 @@ public class ShoppingCartService {
     }
 
     public void addProduct(LineProduct lineProduct) {
+        validateLineProduct(lineProduct);
+
         String productName = lineProduct.productName();
         products.merge(productName, lineProduct, this::mergeProductQuantities);
+    }
+
+    private void validateLineProduct(LineProduct lineProduct) {
+        if (lineProduct == null) {
+            throw new InvalidProductException("LineProduct cannot be null");
+        }
+
+        validateProductName(lineProduct.productName());
+        validateQuantity(lineProduct.quantity());
+    }
+
+    private void validateProductName(String productName) {
+        if (productName == null || productName.isBlank()) {
+            throw new InvalidProductException("Product name cannot be null or empty");
+        }
+    }
+
+    private void validateQuantity(int quantity) {
+        if (quantity <= 0) {
+            throw new InvalidProductException("Product quantity must be positive, got: " + quantity);
+        }
     }
 
     private LineProduct mergeProductQuantities(LineProduct existingProduct, LineProduct productToAdd) {

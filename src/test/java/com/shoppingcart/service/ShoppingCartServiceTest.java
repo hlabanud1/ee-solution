@@ -1,6 +1,7 @@
 package com.shoppingcart.service;
 
 import com.shoppingcart.dto.CartSummary;
+import com.shoppingcart.exception.InvalidProductException;
 import com.shoppingcart.model.LineProduct;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,8 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.when;
 
@@ -78,6 +78,69 @@ class ShoppingCartServiceTest {
 
         // Then - Only test that cart summary is empty
         assertTrue(summary.products().isEmpty());
+    }
+
+    @Test
+    void should_throw_exception_when_adding_null_line_product() {
+        // When & Then
+        InvalidProductException exception = assertThrows(InvalidProductException.class,
+                () -> cart.addProduct(null));
+        assertEquals("LineProduct cannot be null", exception.getMessage());
+    }
+
+    @Test
+    void should_throw_exception_when_adding_product_with_null_name() {
+        // Given
+        LineProduct productWithNullName = new LineProduct(null, 1);
+
+        // When & Then
+        InvalidProductException exception = assertThrows(InvalidProductException.class,
+                () -> cart.addProduct(productWithNullName));
+        assertEquals("Product name cannot be null or empty", exception.getMessage());
+    }
+
+    @Test
+    void should_throw_exception_when_adding_product_with_empty_name() {
+        // Given
+        LineProduct productWithEmptyName = new LineProduct("", 1);
+
+        // When & Then
+        InvalidProductException exception = assertThrows(InvalidProductException.class,
+                () -> cart.addProduct(productWithEmptyName));
+        assertEquals("Product name cannot be null or empty", exception.getMessage());
+    }
+
+    @Test
+    void should_throw_exception_when_adding_product_with_whitespace_only_name() {
+        // Given
+        LineProduct productWithWhitespaceName = new LineProduct("   ", 1);
+
+        // When & Then
+        InvalidProductException exception = assertThrows(InvalidProductException.class,
+                () -> cart.addProduct(productWithWhitespaceName));
+        assertEquals("Product name cannot be null or empty", exception.getMessage());
+    }
+
+    @Test
+    void should_throw_exception_when_adding_product_with_zero_quantity() {
+        // Given
+        LineProduct productWithZeroQuantity = new LineProduct("cornflakes", 0);
+
+        // When & Then
+        InvalidProductException exception = assertThrows(InvalidProductException.class,
+                () -> cart.addProduct(productWithZeroQuantity));
+        assertEquals("Product quantity must be positive, got: 0", exception.getMessage());
+    }
+
+    @Test
+    void should_throw_exception_when_adding_product_with_negative_quantity() {
+        // Given
+        LineProduct productWithNegativeQuantity = new LineProduct("cornflakes", -1);
+
+        // When & Then
+        InvalidProductException exception = assertThrows(InvalidProductException.class,
+                () -> cart.addProduct(productWithNegativeQuantity));
+        assertEquals("Product quantity must be positive, got: -1", exception.getMessage());
     }
 
     @Test
