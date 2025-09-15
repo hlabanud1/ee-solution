@@ -4,6 +4,10 @@ import com.shoppingcart.config.ShoppingCartConfig;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+/**
+ * Service for calculating tax on shopping cart totals.
+ * Uses configurable tax rate (default 12.5%) and ensures proper rounding.
+ */
 public class TaxService {
 
     private final BigDecimal taxRate;

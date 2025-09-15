@@ -6,6 +6,11 @@ import java.math.BigDecimal;
 import java.util.Properties;
 import java.util.logging.Logger;
 
+/**
+ * Configuration class for the shopping cart application.
+ * Loads settings from application.properties file with fallback to defaults.
+ * Provides tax rate and API base URL configuration.
+ */
 public class ShoppingCartConfig {
 
     private static final Logger logger = Logger.getLogger(ShoppingCartConfig.class.getName());
@@ -19,13 +24,13 @@ public class ShoppingCartConfig {
     private final BigDecimal taxRate;
     private final String productApiBaseUrl;
 
-    private static volatile boolean hasLoggedConfigLoad = false;
-
     public ShoppingCartConfig() {
         Properties properties = loadProperties();
 
         this.taxRate = parseTaxRate(properties.getProperty(TAX_RATE));
         this.productApiBaseUrl = properties.getProperty(API_BASE_URL, DEFAULT_API_BASE_URL);
+
+        logger.fine("Configuration initialized with taxRate=" + taxRate + ", apiBaseUrl=" + productApiBaseUrl);
     }
 
     private Properties loadProperties() {
@@ -34,10 +39,7 @@ public class ShoppingCartConfig {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(CONFIG_FILE)) {
             if (input != null) {
                 properties.load(input);
-                if (!hasLoggedConfigLoad) {
-                    logger.info("Configuration loaded successfully from " + CONFIG_FILE);
-                    hasLoggedConfigLoad = true;
-                }
+                logger.info("Configuration loaded successfully from " + CONFIG_FILE);
             } else {
                 logger.warning("Configuration file " + CONFIG_FILE + " not found, using default values");
             }

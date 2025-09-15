@@ -33,13 +33,10 @@ class ProductServiceTest {
 
     @BeforeEach
     void setUp() {
-        // Create ProductService with mocked HttpClient
-        productService = new ProductService() {
-            @Override
-            protected HttpClient createHttpClient() {
-                return httpClient;
-            }
-        };
+        // Create ProductService with mocked HttpClient using builder
+        productService = ProductService.builder()
+                .withHttpClient(httpClient)
+                .build();
     }
 
     @Test

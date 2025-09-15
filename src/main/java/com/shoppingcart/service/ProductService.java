@@ -14,29 +14,52 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
+/**
+ * Service for retrieving product information from the external Price API.
+ * Uses HTTP client to fetch product prices and handles various error scenarios.
+ * Built using the Builder pattern for flexible configuration.
+ */
 public class ProductService {
 
     private final String productBaseUrl;
     private final HttpClient httpClient;
     private final Gson gson;
 
-    public ProductService() {
-        this(new ShoppingCartConfig());
+    private ProductService(Builder builder) {
+        this.productBaseUrl = builder.productBaseUrl;
+        this.httpClient = builder.httpClient;
+        this.gson = builder.gson;
     }
 
-    public ProductService(ShoppingCartConfig config) {
-        this.productBaseUrl = config.getProductApiBaseUrl();
-        this.httpClient = createHttpClient();
-        this.gson = new GsonBuilder()
-                .setLenient()
-                .serializeNulls()
-                .create();
+    public static Builder builder() {
+        return new Builder();
     }
 
-    protected HttpClient createHttpClient() {
-        return HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
+    public static class Builder {
+        private String productBaseUrl;
+        private HttpClient httpClient;
+        private Gson gson;
+
+        public Builder() {
+            ShoppingCartConfig config = new ShoppingCartConfig();
+            this.productBaseUrl = config.getProductApiBaseUrl();
+            this.httpClient = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(10))
+                    .build();
+            this.gson = new GsonBuilder()
+                    .setLenient()
+                    .serializeNulls()
+                    .create();
+        }
+
+        public Builder withHttpClient(HttpClient client) {
+            this.httpClient = client;
+            return this;
+        }
+
+        public ProductService build() {
+            return new ProductService(this);
+        }
     }
 
     public Product getProduct(String productName) {

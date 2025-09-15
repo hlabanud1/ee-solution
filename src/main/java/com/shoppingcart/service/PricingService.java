@@ -1,31 +1,26 @@
 package com.shoppingcart.service;
 
 import com.shoppingcart.model.LineProduct;
-import com.shoppingcart.model.Product;
+
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.Collection;
 
+/**
+ * Service for calculating prices, taxes, and totals for the shopping cart.
+ * Coordinates between PriceCalculator and TaxService to provide complete pricing information.
+ */
 public class PricingService {
 
     private final TaxService taxService;
-    private final ProductService productService;
+    private final PriceCalculator priceCalculator;
 
     public PricingService(TaxService taxService, ProductService productService) {
         this.taxService = taxService;
-        this.productService = productService;
+        this.priceCalculator = new PriceCalculator(productService);
     }
 
     public BigDecimal calculateSubTotal(Collection<LineProduct> lineProducts) {
-        return lineProducts.stream()
-                .map(this::calculateTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .setScale(2, RoundingMode.HALF_UP);
-    }
-
-    private BigDecimal calculateTotal(LineProduct lineProduct) {
-        Product product = productService.getProduct(lineProduct.productName());
-        return product.price().multiply(BigDecimal.valueOf(lineProduct.quantity()));
+        return priceCalculator.calculateSubTotal(lineProducts);
     }
 
     public BigDecimal calculateTaxPayable(BigDecimal subTotal) {
@@ -33,6 +28,6 @@ public class PricingService {
     }
 
     public BigDecimal calculateTotalPayable(BigDecimal subTotal, BigDecimal taxPayable) {
-        return subTotal.add(taxPayable).setScale(2, RoundingMode.HALF_UP);
+        return priceCalculator.calculateTotalPayable(subTotal, taxPayable);
     }
 }

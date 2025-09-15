@@ -87,10 +87,11 @@ Please note, during the technical interview, which will build upon this exercise
 This shopping cart implementation follows a clean, layered architecture with clear separation of concerns:
 
 - **Model Layer**: `Product`, `LineProduct` - Immutable domain objects using Java Records
-- **Service Layer**: `ShoppingCartService`, `PricingService`, `ProductService`, `TaxService` - Business logic
+- **Service Layer**: `ShoppingCartService`, `PricingService`, `ProductService`, `TaxService`, `PriceCalculator` - Business logic with single responsibilities
 - **DTO Layer**: `CartSummary` - Data transfer object for cart state
 - **Exception Layer**: `ProductNotFoundException`, `ProductServiceException`, `InvalidLineProductException` - Custom exception handling
 - **Configuration Layer**: `ShoppingCartConfig` - Configuration management with properties file
+- **Validation Layer**: `LineProductValidator` - Dedicated validation logic for clean separation
 
 ### Key Design Decisions
 
@@ -118,6 +119,21 @@ This shopping cart implementation follows a clean, layered architecture with cle
 - Externalized configuration via `application.properties`
 - Graceful fallback to default values if configuration is missing
 - Type-safe configuration loading with proper error handling
+
+#### 6. **Builder Pattern for ProductService**
+- Flexible configuration for testing and different environments
+- Clean separation of construction logic from business logic
+- Supports dependency injection of HTTP client for testing
+
+#### 7. **Extracted Validation Logic**
+- Dedicated `LineProductValidator` class following Single Responsibility Principle
+- Centralized validation rules for consistent behavior
+- Easy to extend and test independently
+
+#### 8. **Price Calculation Separation**
+- `PriceCalculator` decoupled from ProductService for better testability
+- Clear separation between product retrieval and calculation logic
+- Reusable calculation methods
 
 ### Assumptions Made
 
@@ -196,26 +212,49 @@ src/
 │   │   ├── Product.java          # Product record with name and price
 │   │   └── LineProduct.java      # Cart line item record
 │   ├── service/
-│   │   ├── ShoppingCartService.java  # Main cart management
-│   │   ├── PricingService.java       # Price calculation logic
-│   │   ├── ProductService.java       # API integration
-│   │   └── TaxService.java           # Tax calculation
+│   │   ├── ShoppingCartService.java  # Main cart management with add/remove operations
+│   │   ├── PricingService.java       # Price calculation coordinator
+│   │   ├── ProductService.java       # API integration with Builder pattern
+│   │   ├── TaxService.java           # Tax calculation (12.5%)
+│   │   └── PriceCalculator.java      # Dedicated price calculation logic
 │   ├── dto/
 │   │   └── CartSummary.java      # Cart state response
 │   ├── exception/
 │   │   ├── ProductNotFoundException.java  # Product not found (404) exception
 │   │   ├── ProductServiceException.java   # Service/server error exception
 │   │   └── InvalidLineProductException.java   # Input validation exception
+│   ├── validation/
+│   │   └── LineProductValidator.java  # Dedicated validation logic
 │   └── config/
 │       └── ShoppingCartConfig.java    # Configuration management
 ├── main/resources/
 │   └── application.properties     # Configuration file
 └── test/java/com/shoppingcart/
     ├── service/
-    │   ├── ShoppingCartServiceTest.java
-    │   ├── PricingServiceTest.java
-    │   ├── ProductServiceTest.java
-    │   └── TaxServiceTest.java
+    │   ├── ShoppingCartServiceTest.java          # Core cart operations
+    │   ├── PricingServiceTest.java               # Price calculation tests
+    │   ├── ProductServiceTest.java               # API integration tests
+    │   └── TaxServiceTest.java                   # Tax calculation tests
     └── config/
-        └── ShoppingCartConfigTest.java
+        └── ShoppingCartConfigTest.java           # Configuration tests
 ```
+
+### Code Quality Improvements
+
+1. **Builder Pattern for ProductService**
+   - Flexible configuration for different environments
+   - Better testability with dependency injection
+   - Clean separation of construction concerns
+
+2. **Extracted Validation Layer**
+   - `LineProductValidator` centralizes all validation logic
+   - Follows Single Responsibility Principle
+   - Easier to maintain and extend validation rules
+
+3. **Price Calculation Separation**
+   - `PriceCalculator` handles pure calculation logic
+   - Decoupled from API concerns for better testability
+   - Reusable across different contexts
+
+4. **Comprehensive Documentation**
+   - Clear class-level documentation

@@ -54,7 +54,7 @@ class ShoppingCartServiceTest {
         // Then - Only test quantity combination by checking cart summary
         CartSummary summary = cart.getSummary();
         assertEquals(1, summary.products().size()); // Same product, combined quantity
-        assertEquals(3, summary.products().get(0).quantity());
+        assertEquals(3, summary.products().get(0).quantity()); // 1 + 2 = 3
     }
 
     @Test
@@ -78,6 +78,25 @@ class ShoppingCartServiceTest {
 
         // Then - Only test that cart summary is empty
         assertTrue(summary.products().isEmpty());
+    }
+
+    @Test
+    void should_calculate_cart_totals() {
+        // Given
+        cart.addProduct(new LineProduct("cornflakes", 2));
+        cart.addProduct(new LineProduct("weetabix", 1));
+
+        BigDecimal expectedTotal = new BigDecimal("16.90");
+
+        when(pricingService.calculateSubTotal(any())).thenReturn(new BigDecimal("15.02"));
+        when(pricingService.calculateTaxPayable(any())).thenReturn(new BigDecimal("1.88"));
+        when(pricingService.calculateTotalPayable(any(), any())).thenReturn(expectedTotal);
+
+        // When
+        CartSummary summary = cart.getSummary();
+
+        // Then - Only test the final total
+        assertEquals(expectedTotal, summary.totalPayable());
     }
 
     @Test
@@ -141,25 +160,6 @@ class ShoppingCartServiceTest {
         InvalidLineProductException exception = assertThrows(InvalidLineProductException.class,
                 () -> cart.addProduct(productWithNegativeQuantity));
         assertEquals("Product quantity must be positive, got: -1", exception.getMessage());
-    }
-
-    @Test
-    void should_calculate_cart_totals() {
-        // Given
-        cart.addProduct(new LineProduct("cornflakes", 2));
-        cart.addProduct(new LineProduct("weetabix", 1));
-
-        BigDecimal expectedTotal = new BigDecimal("16.90");
-
-        when(pricingService.calculateSubTotal(any())).thenReturn(new BigDecimal("15.02"));
-        when(pricingService.calculateTaxPayable(any())).thenReturn(new BigDecimal("1.88"));
-        when(pricingService.calculateTotalPayable(any(), any())).thenReturn(expectedTotal);
-
-        // When
-        CartSummary summary = cart.getSummary();
-
-        // Then - Only test the final total
-        assertEquals(expectedTotal, summary.totalPayable());
     }
 
 }
