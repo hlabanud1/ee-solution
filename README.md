@@ -212,7 +212,7 @@ src/
 │   │   ├── Product.java          # Product record with name and price
 │   │   └── LineProduct.java      # Cart line item record
 │   ├── service/
-│   │   ├── ShoppingCartService.java  # Main cart management with add/remove operations
+│   │   ├── ShoppingCartService.java  # Main cart management with add operation
 │   │   ├── PricingService.java       # Price calculation coordinator
 │   │   ├── ProductService.java       # API integration with Builder pattern
 │   │   ├── TaxService.java           # Tax calculation (12.5%)

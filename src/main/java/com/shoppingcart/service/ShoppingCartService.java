@@ -1,7 +1,6 @@
 package com.shoppingcart.service;
 
 import com.shoppingcart.dto.CartSummary;
-import com.shoppingcart.exception.InvalidLineProductException;
 import com.shoppingcart.model.LineProduct;
 import com.shoppingcart.validation.LineProductValidator;
 
