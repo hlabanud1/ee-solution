@@ -1,5 +1,6 @@
 package com.shoppingcart.service;
 
+import com.shoppingcart.exception.ProductServiceException;
 import com.shoppingcart.exception.ProductNotFoundException;
 import com.shoppingcart.model.Product;
 import com.shoppingcart.config.ShoppingCartConfig;
@@ -52,11 +53,11 @@ public class ProductService {
             return switch (response.statusCode()) {
                 case HttpURLConnection.HTTP_OK -> gson.fromJson(response.body(), Product.class);
                 case HttpURLConnection.HTTP_NOT_FOUND -> throw new ProductNotFoundException("Product not found: " + productName);
-                default -> throw new ProductNotFoundException("Failed to fetch product: " + productName);
+                default -> throw new ProductServiceException("API error fetching product: " + productName, response.statusCode());
             };
 
         } catch (IOException | InterruptedException e) {
-            throw new ProductNotFoundException("Failed to fetch product: " + productName, e);
+            throw new ProductServiceException("Network error fetching product: " + productName, e);
         }
     }
 }

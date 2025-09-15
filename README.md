@@ -77,3 +77,145 @@ While we encourage the use of AI tools as part of the learning process but to en
 3.  **How AI-Generated Code Was Reviewed:** Explain how you reviewed and verified the AI-generated code to ensure its correctness and quality.
 
 Please note, during the technical interview, which will build upon this exercise, we'll focus on your coding abilities and problem-solving skills without the use of AI tools. This will allow us to see your direct approach and thought process.
+
+---
+
+## Implementation Details
+
+### Architecture Overview
+
+This shopping cart implementation follows a clean, layered architecture with clear separation of concerns:
+
+- **Model Layer**: `Product`, `LineProduct` - Immutable domain objects using Java Records
+- **Service Layer**: `ShoppingCartService`, `PricingService`, `ProductService`, `TaxService` - Business logic
+- **DTO Layer**: `CartSummary` - Data transfer object for cart state
+- **Exception Layer**: `ProductNotFoundException`, `ProductServiceException`, `InvalidLineProductException` - Custom exception handling
+- **Configuration Layer**: `ShoppingCartConfig` - Configuration management with properties file
+
+### Key Design Decisions
+
+#### 1. **Java 21 Records for Immutability**
+- All domain objects (`Product`, `LineProduct`, `CartSummary`) are immutable Java Records
+- Ensures thread safety and prevents accidental state mutations
+- Reduces boilerplate code while maintaining type safety
+
+#### 2. **Financial Precision with BigDecimal**
+- Uses `BigDecimal` for all monetary calculations
+- Prevents floating-point precision errors critical for financial applications
+- Implements `RoundingMode.HALF_UP` for consistent rounding to 2 decimal places
+
+#### 3. **Thread Safety with ConcurrentHashMap**
+- `ConcurrentHashMap` for cart storage to handle concurrent access
+- Atomic operations using `merge()` for adding products
+- No external synchronization required
+
+#### 4. **Clean Service Architecture**
+- Single Responsibility Principle: Each service has one clear purpose
+- Dependency injection for testability and loose coupling
+- Clear separation between cart management, pricing, and tax calculation
+
+#### 5. **Configuration Management**
+- Externalized configuration via `application.properties`
+- Graceful fallback to default values if configuration is missing
+- Type-safe configuration loading with proper error handling
+
+### Assumptions Made
+
+1. **API Reliability**: The external Price API is generally reliable but failures are handled gracefully with custom exceptions
+2. **Product Names**: Product names are case-sensitive and must match exactly with API data (`cheerios`, `cornflakes`, `frosties`, `shreddies`, `weetabix`)
+3. **Tax Rate**: Fixed 12.5% tax rate as specified in requirements
+4. **Rounding**: All monetary values rounded to 2 decimal places using `HALF_UP` rounding mode
+5. **Cart State**: Cart state is maintained in memory (no persistence required per requirements)
+6. **Quantity Merging**: Adding the same product multiple times merges quantities (e.g., 1 cornflakes + 1 cornflakes = 2 cornflakes)
+7. **Empty Cart Handling**: Empty cart returns zero values for all totals
+8. **Configuration Management**: Tax rate and API URL are configurable via `application.properties` file. The system loads configuration at startup with fallback to default values if the properties file is not found or contains invalid values.
+
+### Tradeoffs Considered
+
+#### 1. **In-Memory Storage vs. Persistent Storage**
+- **Chosen**: In-memory cart storage using ConcurrentHashMap
+- **Tradeoff**: Cart state is lost on application restart
+
+#### 2. **Java Records vs. Traditional Classes**
+- **Chosen**: Java Records for all data models
+- **Tradeoff**: Less flexibility for complex object behavior
+
+#### 3. **HTTP Client vs. Caching**
+- **Chosen**: Direct HTTP calls to Price API for each product lookup
+- **Tradeoff**: No caching of product prices
+
+#### 4. **Error Handling vs. Performance**
+- **Chosen**: Comprehensive error handling with specific exception types
+- **Tradeoff**: Slight performance overhead for better error reporting and debugging
+
+#### 5. **Testing Strategy**
+- **Chosen**: Mocked HTTP client in unit tests for reliability and speed
+- **Tradeoff**: Tests don't verify actual API integration
+
+### Testing Strategy
+
+- **Unit Tests**: Comprehensive test suite covering all business logic
+- **Test Coverage**: All public methods and business logic paths tested
+- **Mocking**: External dependencies (HTTP client) mocked for isolated testing
+- **Test Independence**: Each test runs in isolation with proper setup
+- **Test Naming**: Descriptive test names following `should_` convention
+- **Edge Cases**: Empty cart, product merging, tax calculations, API failures, input validation
+- **Configuration Tests**: Tests for configuration loading and fallback mechanisms
+
+### Technology Choices
+
+- **Gradle**: Build automation with Java toolchain configuration
+- **Gson**: JSON serialization for API integration
+
+### Configuration
+
+The application uses `src/main/resources/application.properties` for configuration:
+
+### Running the Project
+
+```bash
+# Run all tests
+./gradlew test
+
+# Run specific test class
+./gradlew test --tests "*ShoppingCartServiceTest*"
+
+# Clean build
+./gradlew clean build
+
+# Check test results
+open build/reports/tests/test/index.html
+```
+
+### Project Structure
+
+```
+src/
+├── main/java/com/shoppingcart/
+│   ├── model/
+│   │   ├── Product.java          # Product record with name and price
+│   │   └── LineProduct.java      # Cart line item record
+│   ├── service/
+│   │   ├── ShoppingCartService.java  # Main cart management
+│   │   ├── PricingService.java       # Price calculation logic
+│   │   ├── ProductService.java       # API integration
+│   │   └── TaxService.java           # Tax calculation
+│   ├── dto/
+│   │   └── CartSummary.java      # Cart state response
+│   ├── exception/
+│   │   ├── ProductNotFoundException.java  # Product not found (404) exception
+│   │   ├── ProductServiceException.java   # Service/server error exception
+│   │   └── InvalidLineProductException.java   # Input validation exception
+│   └── config/
+│       └── ShoppingCartConfig.java    # Configuration management
+├── main/resources/
+│   └── application.properties     # Configuration file
+└── test/java/com/shoppingcart/
+    ├── service/
+    │   ├── ShoppingCartServiceTest.java
+    │   ├── PricingServiceTest.java
+    │   ├── ProductServiceTest.java
+    │   └── TaxServiceTest.java
+    └── config/
+        └── ShoppingCartConfigTest.java
+```

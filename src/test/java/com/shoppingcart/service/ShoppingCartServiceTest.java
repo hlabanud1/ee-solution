@@ -1,7 +1,7 @@
 package com.shoppingcart.service;
 
 import com.shoppingcart.dto.CartSummary;
-import com.shoppingcart.exception.InvalidProductException;
+import com.shoppingcart.exception.InvalidLineProductException;
 import com.shoppingcart.model.LineProduct;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -83,7 +83,7 @@ class ShoppingCartServiceTest {
     @Test
     void should_throw_exception_when_adding_null_line_product() {
         // When & Then
-        InvalidProductException exception = assertThrows(InvalidProductException.class,
+        InvalidLineProductException exception = assertThrows(InvalidLineProductException.class,
                 () -> cart.addProduct(null));
         assertEquals("LineProduct cannot be null", exception.getMessage());
     }
@@ -94,7 +94,7 @@ class ShoppingCartServiceTest {
         LineProduct productWithNullName = new LineProduct(null, 1);
 
         // When & Then
-        InvalidProductException exception = assertThrows(InvalidProductException.class,
+        InvalidLineProductException exception = assertThrows(InvalidLineProductException.class,
                 () -> cart.addProduct(productWithNullName));
         assertEquals("Product name cannot be null or empty", exception.getMessage());
     }
@@ -105,7 +105,7 @@ class ShoppingCartServiceTest {
         LineProduct productWithEmptyName = new LineProduct("", 1);
 
         // When & Then
-        InvalidProductException exception = assertThrows(InvalidProductException.class,
+        InvalidLineProductException exception = assertThrows(InvalidLineProductException.class,
                 () -> cart.addProduct(productWithEmptyName));
         assertEquals("Product name cannot be null or empty", exception.getMessage());
     }
@@ -116,7 +116,7 @@ class ShoppingCartServiceTest {
         LineProduct productWithWhitespaceName = new LineProduct("   ", 1);
 
         // When & Then
-        InvalidProductException exception = assertThrows(InvalidProductException.class,
+        InvalidLineProductException exception = assertThrows(InvalidLineProductException.class,
                 () -> cart.addProduct(productWithWhitespaceName));
         assertEquals("Product name cannot be null or empty", exception.getMessage());
     }
@@ -127,7 +127,7 @@ class ShoppingCartServiceTest {
         LineProduct productWithZeroQuantity = new LineProduct("cornflakes", 0);
 
         // When & Then
-        InvalidProductException exception = assertThrows(InvalidProductException.class,
+        InvalidLineProductException exception = assertThrows(InvalidLineProductException.class,
                 () -> cart.addProduct(productWithZeroQuantity));
         assertEquals("Product quantity must be positive, got: 0", exception.getMessage());
     }
@@ -138,7 +138,7 @@ class ShoppingCartServiceTest {
         LineProduct productWithNegativeQuantity = new LineProduct("cornflakes", -1);
 
         // When & Then
-        InvalidProductException exception = assertThrows(InvalidProductException.class,
+        InvalidLineProductException exception = assertThrows(InvalidLineProductException.class,
                 () -> cart.addProduct(productWithNegativeQuantity));
         assertEquals("Product quantity must be positive, got: -1", exception.getMessage());
     }

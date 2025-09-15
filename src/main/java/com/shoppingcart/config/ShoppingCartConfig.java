@@ -19,6 +19,8 @@ public class ShoppingCartConfig {
     private final BigDecimal taxRate;
     private final String productApiBaseUrl;
 
+    private static volatile boolean hasLoggedConfigLoad = false;
+
     public ShoppingCartConfig() {
         Properties properties = loadProperties();
 
@@ -32,14 +34,16 @@ public class ShoppingCartConfig {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(CONFIG_FILE)) {
             if (input != null) {
                 properties.load(input);
-                logger.info("Configuration loaded successfully from " + CONFIG_FILE);
+                if (!hasLoggedConfigLoad) {
+                    logger.info("Configuration loaded successfully from " + CONFIG_FILE);
+                    hasLoggedConfigLoad = true;
+                }
             } else {
                 logger.warning("Configuration file " + CONFIG_FILE + " not found, using default values");
             }
         } catch (IOException e) {
             logger.severe("Failed to load configuration file " + CONFIG_FILE + ": " + e.getMessage() + ". Using default values.");
         }
-
         return properties;
     }
 
